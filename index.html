@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot Las Palmas Esmeraldas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        .chat-container {
+            height: calc(100vh - 180px);
+            min-height: 400px;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-green-50 via-teal-50 to-emerald-100 min-h-screen flex flex-col justify-between">
+
+    <!-- HEADER / BARRA DE NAVEGACIÓN -->
+    <header class="bg-emerald-600 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white p-2 rounded-full text-emerald-600 font-bold text-xl shadow">
+                    🌴
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold leading-tight">Las Palmas Esmeraldas</h1>
+                    <p class="text-xs text-emerald-100">Guía Turística de la Playa Verde</p>
+                </div>
+            </div>
+            
+            <!-- Estado del Chatbot Selector -->
+            <div class="flex items-center space-x-2 bg-emerald-700/50 px-3 py-1.5 rounded-full border border-emerald-500/30">
+                <span class="text-xs text-emerald-100 hidden sm:inline">Estado del Chatbot:</span>
+                <select id="botStatusSelector" onchange="toggleBotStatus()" class="bg-emerald-800 text-white text-xs font-semibold rounded px-2 py-1 outline-none cursor-pointer border-none focus:ring-2 focus:ring-emerald-400">
+                    <option value="online">🟢 En línea</option>
+                    <option value="offline" selected>🔴 Fuera de horario</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDOR PRINCIPAL -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-grow grid grid-cols-1 lg:grid-cols-4 gap-6">
+        
+        <!-- SIDEBAR DE INFORMACIÓN / ACCESOS RÁPIDOS -->
+        <aside class="lg:col-span-1 space-y-6">
+            <!-- Tarjeta Informativa con Imagen de Portada -->
+            <div class="bg-white rounded-2xl shadow-sm border border-emerald-100/60 overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80" 
+                     alt="" 
+                     class="w-full h-32 object-cover" 
+                     onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Playa+Las+Palmas'">
+                <div class="p-5">
+                    <h2 class="text-lg font-bold text-emerald-800 mb-3"><i class="fa-solid fa-map-location-dot mr-2 text-teal-600"></i> Sobre Las Palmas</h2>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        Ubicada a solo 10 minutos del centro de la ciudad de Esmeraldas, el balneario de **Las Palmas** es el corazón del turismo local. Cuenta con un malecón moderno, ciclovías, áreas deportivas y la mejor gastronomía del Pacífico.
+                    </p>
+                    <div class="mt-4 pt-4 border-t border-gray-100 space-y-2">
+                        <div class="flex items-center text-xs text-gray-500">
+                            <i class="fa-solid fa-cloud-sun text-amber-500 mr-2 w-4"></i> Clima Promedio: 26°C - 30°C
+                        </div>
+                        <div class="flex items-center text-xs text-gray-500">
+                            <i class="fa-solid fa-water text-blue-500 mr-2 w-4"></i> Ideal para: Surf, deportes playeros, relajación
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones Guías Rápidas -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-emerald-100/60">
+                <h3 class="text-sm font-semibold text-gray-700 mb-3">Preguntas frecuentes</h3>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="handleQuickQuestion('comer')" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-700 py-2 px-3 rounded-xl border border-emerald-200 transition-all font-medium">
+                        🍽️ ¿Dónde comer?
+                    </button>
+                    <button onclick="handleQuickQuestion('dormir')" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 py-2 px-3 rounded-xl border border-blue-200 transition-all font-medium">
+                        🏨 ¿Dónde dormir?
+                    </button>
+                    <button onclick="handleQuickQuestion('diversion')" class="text-xs bg-purple-50 hover:bg-purple-100 text-purple-700 py-2 px-3 rounded-xl border border-purple-200 transition-all font-medium">
+                        💃 Entretenimiento
+                    </button>
+                    <button onclick="handleQuickQuestion('seguridad')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-700 py-2 px-3 rounded-xl border border-amber-200 transition-all font-medium">
+                        🛡️ Seguridad y consejos
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- SECCIÓN DE CHAT -->
+        <section class="lg:col-span-3 flex flex-col bg-white rounded-3xl shadow-md border border-gray-100 overflow-hidden">
+            <!-- Barra Superior del Chat -->
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-600 p-4 text-white flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="relative">
+                        <div class="w-10 h-10 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center text-lg font-bold shadow-inner">
+                            🌴
+                        </div>
+                        <div id="statusDot" class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-red-500 border-2 border-white rounded-full"></div>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm">GuíaBot Las Palmas</h3>
+                        <p id="statusText" class="text-xs text-emerald-100">🔴 No disponible (Buzón activo)</p>
+                    </div>
+                </div>
+                <div class="text-xs bg-emerald-700/40 px-3 py-1 rounded-full text-emerald-50">
+                    <i class="fa-solid fa-clock mr-1"></i> Respuestas automáticas
+                </div>
+            </div>
+
+            <!-- Contenedor de Mensajes -->
+            <div id="chatMessages" class="chat-container flex-grow p-4 overflow-y-auto space-y-4 bg-gray-50/50">
+                <!-- Mensaje de bienvenida inicial -->
+                <div class="flex items-start space-x-2 max-w-[85%]">
+                    <div class="w-8 h-8 bg-emerald-600 text-white rounded-full flex items-center justify-center flex-shrink-0 text-sm">🌴</div>
+                    <div class="bg-white p-3.5 rounded-2xl rounded-tl-none shadow-sm border border-gray-100">
+                        <p class="text-sm text-gray-800">¡Hola, un gusto saludarte! 👋 Bienvenido a la guía virtual de la **Playa Las Palmas** en Esmeraldas.</p>
+                        <p class="text-xs text-gray-400 mt-1">Hace un momento</p>
+                    </div>
+                </div>
+
+                <!-- Mensaje según estado inicial (offline por defecto de acuerdo a la instrucción "no estamos disponibles") -->
+                <div id="offlineGreeting" class="flex items-start space-x-2 max-w-[85%]">
+                    <div class="w-8 h-8 bg-emerald-600 text-white rounded-full flex items-center justify-center flex-shrink-0 text-sm">🌴</div>
+                    <div class="bg-amber-50 p-4 rounded-2xl rounded-tl-none shadow-sm border border-amber-100">
+                        <p class="text-sm text-gray-800 font-medium mb-1">📢 Horario de Atención Fuera de Línea</p>
+                        <p class="text-xs text-gray-600 leading-relaxed">
+                            Actualmente nuestro equipo de atención en vivo no se encuentra disponible. Sin embargo, nuestro **asistente automático** está listo para responder todas tus dudas sobre comidas, hospedaje y diversión en Las Palmas.
+                        </p>
+                        <p class="text-xs text-gray-600 mt-2 font-semibold">
+                            Si deseas dejar un mensaje directo para que nuestro equipo lo lea más tarde, selecciona la opción en el menú inferior o simplemente haz tu pregunta.
+                        </p>
+                        <p class="text-xs text-gray-400 mt-1">Hace un momento</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulario de Entrada del Chat / Caja de Texto -->
+            <div class="p-4 border-t border-gray-100 bg-white">
+                <!-- Indicador de que las preguntas rápidas están disponibles -->
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs text-gray-500">¿Sobre qué te gustaría aprender hoy?</span>
+                    <button onclick="clearChat()" class="text-xs text-red-500 hover:text-red-600 font-medium"><i class="fa-solid fa-trash-can mr-1"></i> Reiniciar Chat</button>
+                </div>
+                
+                <form id="chatForm" onsubmit="handleSendMessage(event)" class="flex items-center space-x-2">
+                    <div class="relative flex-grow">
+                        <input type="text" id="userInput" placeholder="Pregúntame sobre restaurantes, hoteles o diversión..." class="w-full pl-4 pr-10 py-3 bg-gray-100 hover:bg-gray-100/80 focus:bg-white border-none focus:ring-2 focus:ring-emerald-500 rounded-xl text-sm transition-all outline-none" required>
+                    </div>
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white p-3 rounded-xl transition-all shadow-sm flex items-center justify-center">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- BUZÓN DE CONTACTO MODAL (Para cuando no están disponibles) -->
+    <div id="contactModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl w-full max-w-md p-6 relative shadow-2xl">
+            <button onclick="toggleContactModal(false)" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="text-center mb-4">
+                <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-2 text-xl">
+                    <i class="fa-solid fa-envelope"></i>
+                </div>
+                <h3 class="text-lg font-bold text-gray-800">Buzón de Mensajes</h3>
+                <p class="text-xs text-gray-500">Déjanos tus datos de contacto y te responderemos lo antes posible.</p>
+            </div>
+            <form id="contactForm" onsubmit="submitForm(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Nombre Completo</label>
+                    <input type="text" required class="w-full px-3.5 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Correo Electrónico o WhatsApp</label>
+                    <input type="text" required class="w-full px-3.5 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="ej. correo@ejemplo.com o +593...">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Tu Pregunta / Consulta</label>
+                    <textarea required rows="3" class="w-full px-3.5 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="¿Qué te gustaría saber sobre Esmeraldas?"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition-all shadow-md">
+                    Enviar Mensaje
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MENSAJE DE ÉXITO TOAST -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-emerald-800 text-white px-5 py-3 rounded-xl shadow-lg flex items-center space-x-3 transition-transform duration-300 transform translate-y-24 z-50">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span class="text-sm font-medium">¡Tu mensaje ha sido enviado con éxito!</span>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-gray-900 text-gray-400 text-xs py-6 mt-8 border-t border-gray-800">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="text-center sm:text-left">
+                <p class="font-semibold text-gray-300">🌴 Las Palmas - Esmeraldas, Ecuador</p>
+                <p class="mt-1">© 2026 Guía Turística Digital. Hecho con ❤️ para la Provincia Verde.</p>
+            </div>
+            <div class="flex space-x-4">
+                <a href="#" class="hover:text-emerald-400 transition-colors"><i class="fa-brands fa-facebook text-lg"></i></a>
+                <a href="#" class="hover:text-emerald-400 transition-colors"><i class="fa-brands fa-instagram text-lg"></i></a>
+                <a href="#" class="hover:text-emerald-400 transition-colors"><i class="fa-brands fa-tiktok text-lg"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LOGICA DEL CHATBOT -->
+    <script>
+        // Variables globales
+        let botStatus = 'offline'; // offline por defecto
+
+        // Base de Conocimiento del Chatbot sobre Las Palmas, Esmeraldas
+        const knowledgeBase = {
+            comer: {
+                keywords: ['comer', 'restaurante', 'restaurantes', 'comida', 'gastronomia', 'almuerzo', 'desayuno', 'cena', 'ceviche', 'encocado', 'bolon', 'mariscos', 'patio de comidas', 'koko beach', 'rico paisa'],
+                response: `🍽️ **¡La gastronomía en Las Palmas es de otro nivel!** Aquí tienes las mejores opciones:
+                
+<img src="https://images.unsplash.com/photo-1534080391025-a7f0e6765d14?auto=format&fit=crop&w=600&q=80" alt="" class="w-full h-40 object-cover rounded-xl my-3 shadow-sm border border-emerald-100" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Plato+de+Mariscos'">
+
+• **Patio de Comidas (Sur del Balneario):** Es una edificación de dos plantas muy ordenada. Puedes probar un espectacular **bolón de camarón bañado en encocado** por un precio súper accesible (desde unos $4.50 USD).
+• **Restaurante Koko Beach:** Excelente ubicación frente a la playa con los mariscos más frescos, ceviches de concha, camarón y cangrejo.
+• **Locales Populares en la Avenida Principal:** - *Rico Paisa:* Mariscos con sazón tradicional.
+  - *Parrillas del Charro:* Para los que prefieren carnes deliciosas.
+  - *Santas Alitas o Oe Burger:* Comida rápida de primera.
+• **Heladerías y Cafés:** Date un antojo en *La Paletería*, *Divino Pecado* o tómate algo rico en *La Cafetería* o *Coco Express*.
+
+*¡No te vayas sin probar un auténtico Encocado Esmeraldeño!* 🥥🐟`
+            },
+            dormir: {
+                keywords: ['dormir', 'hotel', 'hoteles', 'hospedaje', 'alojamiento', 'hostal', 'hospedarme', 'quedarme', 'habitaciones', 'kennedy'],
+                response: `🏨 **Hospedaje en Las Palmas:** En Las Palmas cuentas con más de 300 plazas hoteleras de excelente nivel a pocos pasos de la playa:
+
+<img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=600&q=80" alt="" class="w-full h-40 object-cover rounded-xl my-3 shadow-sm border border-emerald-100" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Hotel+en+Esmeraldas'">
+
+• **Hotel Las Palmas (3 estrellas):** Ofrece piscina al aire libre, aire acondicionado, desayuno continental, bar y una excelente ubicación frente al mar.
+• **Hotel Kennedy & Kennedy Garden:** Excelentes opciones con un ambiente natural hermoso lleno de plantas locales, habitaciones con aire acondicionado, Wi-Fi y desayuno incluido.
+• **Hotel Casa Arnaldo:** Muy recomendado por su cercanía a la playa y su excelente hospitalidad.
+• **Hotel Cayapas Esmeraldas:** Un hotel clásico y seguro para viajeros que buscan comodidad y buen precio (desde $47 USD la noche aprox).
+
+*Rango de precios promedio:* Desde **$25 hasta $60+ USD por noche**, según la temporada y la categoría del hotel.`
+            },
+            diversion: {
+                keywords: ['diversion', 'entretenimiento', 'hacer', 'jugar', 'discoteca', 'discotecas', 'bares', 'bar', 'baile', 'musica', 'atracciones', 'actividades', 'malecon'],
+                response: `💃🕺 **Diversión y Vida Nocturna en Las Palmas:**
+¡Aquí la vibra esmeraldeña nunca duerme! El Malecón es el centro del entretenimiento familiar y juvenil:
+
+<img src="https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=600&q=80" alt="" class="w-full h-40 object-cover rounded-xl my-3 shadow-sm border border-emerald-100" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Entretenimiento+y+Baile'">
+
+• **Bares a la Orilla del Mar:** Existen varias cabañas con decoración rústica y mesas en la arena. Son ideales para tomarse un cóctel tropical sin alcohol o un batido refrescante con el sonido de las olas y música caribeña/marimba.
+• **Vida Nocturna en el Malecón:** Locales como *Andarele* y otros bares/discotecas abren los fines de semana con excelente ambiente de baile.
+• **Deportes y Recreación:** El Malecón cuenta con canchas de voleibol de playa, áreas para correr, una hermosa ciclovía y amplios espacios de caminata iluminados.
+• **Cultura:** Con frecuencia se realizan presentaciones de **Danza de Marimba** al aire libre en el sector de las plazas del Malecón.`
+            },
+            seguridad: {
+                keywords: ['seguridad', 'seguro', 'policia', 'robar', 'peligroso', 'cuidarse', 'consejos', 'recomendaciones'],
+                response: `🛡️ **Consejos de Seguridad y Estancia:**
+El Malecón de Las Palmas es una de las zonas con mayor resguardo de la ciudad de Esmeraldas debido a su carácter turístico y la presencia de la Armada del Ecuador.
+
+<img src="https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=600&q=80" alt="" class="w-full h-40 object-cover rounded-xl my-3 shadow-sm border border-emerald-100" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Consejos+de+Seguridad'">
+
+**Recomendaciones para tu viaje:**
+1. **Zonas Concurridas:** Mantente en la avenida principal y el área iluminada del Malecón, especialmente durante la noche.
+2. **Transporte:** Prefiere taxis autorizados o consulta directamente en la recepción de tu hotel para que te soliciten un transporte de confianza.
+3. **Cuidado Personal:** Como en cualquier destino playero, cuida tus pertenencias en la arena mientras te bañas.
+4. **Horarios:** Disfruta de la playa de día y de la excelente oferta gastronómica y de bares de noche de forma responsable.`
+            },
+            saludo: {
+                keywords: ['hola', 'buenos dias', 'buenas tardes', 'buenas noches', 'saludos', 'que tal', 'ohe', 'aloha'],
+                response: `¡Hola! 👋 ¡Qué alegría tenerte por acá! Soy tu asistente de **Las Palmas**. 
+
+Dime, ¿en qué te puedo ayudar hoy? Puedes preguntarme sobre:
+• 🍽️ **Dónde comer** los mejores ceviches y encocados.
+• 🏨 **Dónde dormir** (hoteles recomendados en Las Palmas).
+• 💃 **Entretenimiento** y qué hacer en el Malecón.
+• 🛡️ Consejos de **seguridad** o cómo llegar.`
+            },
+            despedida: {
+                keywords: ['adios', 'chao', 'gracias', 'hasta luego', 'bye', 'exito', 'excelente'],
+                response: `¡De nada! Fue un verdadero placer ayudarte. 🌴 
+
+Que disfrutes muchísimo de tu visita a **Las Palmas de Esmeraldas**, ¡la hermosa Provincia Verde de Ecuador te espera con los brazos abiertos! Si tienes otra duda, aquí estaré.`
+            }
+        };
+
+        // Función para cambiar de estado (En línea / Fuera de línea)
+        function toggleBotStatus() {
+            const selector = document.getElementById('botStatusSelector');
+            const statusText = document.getElementById('statusText');
+            const statusDot = document.getElementById('statusDot');
+            const offlineGreeting = document.getElementById('offlineGreeting');
+            
+            botStatus = selector.value;
+
+            if (botStatus === 'online') {
+                statusText.innerHTML = '🟢 En línea (Listo para responder)';
+                statusDot.className = 'absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 border-2 border-white rounded-full';
+                // Ocultar mensaje offline anterior
+                if (offlineGreeting) offlineGreeting.style.display = 'none';
+                appendBotMessage('¡Ya me encuentro en línea! Pregúntame lo que quieras saber sobre Las Palmas.');
+            } else {
+                statusText.innerHTML = '🔴 No disponible (Buzón activo)';
+                statusDot.className = 'absolute bottom-0 right-0 w-3.5 h-3.5 bg-red-500 border-2 border-white rounded-full';
+                if (offlineGreeting) offlineGreeting.style.display = 'flex';
+                appendBotMessage('He vuelto al estado fuera de horario. Puedes seguir chateando con mis respuestas automáticas o presionar el botón de abajo para dejarme un mensaje.');
+            }
+        }
+
+        // Manejar el envío de mensajes desde el formulario
+        function handleSendMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('userInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            // Mostrar mensaje del usuario
+            appendUserMessage(text);
+            input.value = '';
+
+            // Responder después de una pequeña pausa (efecto de escritura)
+            setTimeout(() => {
+                generateBotResponse(text);
+            }, 800);
+        }
+
+        // Simular clic en botones rápidos
+        function handleQuickQuestion(type) {
+            let messageText = "";
+            if (type === 'comer') messageText = "Quiero información de lugares para comer en Las Palmas";
+            if (type === 'dormir') messageText = "Recomiéndame hoteles para dormir cerca de la playa";
+            if (type === 'diversion') messageText = "Sugerencias de entretenimiento y qué hacer";
+            if (type === 'seguridad') messageText = "Consejos de seguridad y tips de viaje";
+
+            appendUserMessage(messageText);
+            setTimeout(() => {
+                const responseData = knowledgeBase[type];
+                appendBotMessage(responseData.response);
+            }, 600);
+        }
+
+        // Agregar mensaje de usuario al chat
+        function appendUserMessage(text) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageHtml = `
+                <div class="flex items-start justify-end space-x-2 max-w-[85%] ml-auto">
+                    <div class="bg-emerald-600 text-white p-3.5 rounded-2xl rounded-tr-none shadow-sm">
+                        <p class="text-sm">${text}</p>
+                        <p class="text-[10px] text-emerald-200 text-right mt-1">Tú</p>
+                    </div>
+                </div>
+            `;
+            chatMessages.insertAdjacentHTML('beforeend', messageHtml);
+            scrollToBottom();
+        }
+
+        // Agregar mensaje del bot al chat
+        function appendBotMessage(text) {
+            const chatMessages = document.getElementById('chatMessages');
+            
+            // Reemplazar saltos de línea por <br> y procesar negritas en formato markdown simple (excepto dentro de tags HTML de imagen)
+            let formattedText = text.replace(/\n/g, '<br>');
+            formattedText = formattedText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            formattedText = formattedText.replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+            const messageHtml = `
+                <div class="flex items-start space-x-2 max-w-[85%]">
+                    <div class="w-8 h-8 bg-emerald-600 text-white rounded-full flex items-center justify-center flex-shrink-0 text-sm">🌴</div>
+                    <div class="bg-white p-3.5 rounded-2xl rounded-tl-none shadow-sm border border-gray-100 w-full">
+                        <div class="text-sm text-gray-800 leading-relaxed">${formattedText}</div>
+                        <p class="text-[10px] text-gray-400 mt-2">Asistente</p>
+                    </div>
+                </div>
+            `;
+            chatMessages.insertAdjacentHTML('beforeend', messageHtml);
+            scrollToBottom();
+        }
+
+        // Generar respuesta del bot basada en palabras clave
+        function generateBotResponse(userText) {
+            const cleanedText = userText.toLowerCase();
+
+            // Buscar coincidencias en la base de datos
+            for (const category in knowledgeBase) {
+                const keywords = knowledgeBase[category].keywords;
+                for (const keyword of keywords) {
+                    if (cleanedText.includes(keyword)) {
+                        appendBotMessage(knowledgeBase[category].response);
+                        
+                        // Si el bot está offline y busca información, recordar amablemente el buzón de mensajes
+                        if (botStatus === 'offline' && (category === 'comer' || category === 'dormir')) {
+                            setTimeout(() => {
+                                appendBotMessage(`💡 **Nota:** Recuerda que por ahora no estamos disponibles en vivo. Si quieres cotizar un hotel específico o reservar un tour guiado, puedes pulsar el siguiente botón para dejarnos tus datos de contacto: <br><br> <button onclick="toggleContactModal(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-1.5 px-3 rounded-lg text-xs transition-all shadow">✍️ Abrir Buzón de Contacto</button>`);
+                            }, 1000);
+                        }
+                        return;
+                    }
+                }
+            }
+
+            // Respuesta por defecto si no entiende o si está fuera de línea
+            if (botStatus === 'offline') {
+                appendBotMessage(`Disculpa, no logré procesar tu pregunta exacta. Como **no nos encontramos disponibles de forma presencial en este momento**, te sugiero utilizar nuestros botones rápidos sobre **Comida, Alojamiento o Diversión**. 
+                
+O si lo prefieres, deja tu pregunta en nuestro **buzón de contacto** y un agente humano te llamará o escribirá por WhatsApp mañana a primera hora. 👇<br><br><button onclick="toggleContactModal(true)" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2 px-4 rounded-xl text-xs transition-all shadow-md">📩 Dejar un mensaje al equipo</button>`);
+            } else {
+                appendBotMessage(`Mmm, no estoy seguro de entender tu pregunta. 😅 ¿Podrías intentar reformularla? 
+Recuerda que puedo darte la mejor información sobre restaurantes, los mejores hoteles para descansar y los lugares de diversión en el Malecón de Las Palmas.`);
+            }
+        }
+
+        // Desplazar el chat hacia abajo de manera fluida
+        function scrollToBottom() {
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.scrollTo({
+                top: chatMessages.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
+
+        // Limpiar el historial de chat
+        function clearChat() {
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = `
+                <div class="flex items-start space-x-2 max-w-[85%]">
+                    <div class="w-8 h-8 bg-emerald-600 text-white rounded-full flex items-center justify-center flex-shrink-0 text-sm">🌴</div>
+                    <div class="bg-white p-3.5 rounded-2xl rounded-tl-none shadow-sm border border-gray-100">
+                        <p class="text-sm text-gray-800">¡Chat restablecido! Pregúntame lo que quieras sobre Esmeraldas.</p>
+                        <p class="text-xs text-gray-400 mt-1">Ahora mismo</p>
+                    </div>
+                </div>
+            `;
+            if (botStatus === 'offline') {
+                const offlineHtml = `
+                    <div id="offlineGreeting" class="flex items-start space-x-2 max-w-[85%]">
+                        <div class="w-8 h-8 bg-emerald-600 text-white rounded-full flex items-center justify-center flex-shrink-0 text-sm">🌴</div>
+                        <div class="bg-amber-50 p-4 rounded-2xl rounded-tl-none shadow-sm border border-amber-100">
+                            <p class="text-sm text-gray-800 font-medium mb-1">📢 Horario de Atención Fuera de Línea</p>
+                            <p class="text-xs text-gray-600 leading-relaxed">
+                                Actualmente nuestro equipo de atención en vivo no se encuentra disponible. Sin embargo, nuestro **asistente automático** está listo para responder todas tus dudas sobre comidas, hospedaje y diversión en Las Palmas.
+                            </p>
+                        </div>
+                    </div>
+                `;
+                chatMessages.insertAdjacentHTML('beforeend', offlineHtml);
+            }
+        }
+
+        // Abrir y cerrar modal de contacto
+        function toggleContactModal(show) {
+            const modal = document.getElementById('contactModal');
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        // Enviar formulario de contacto (Simulación)
+        function submitForm(event) {
+            event.preventDefault();
+            toggleContactModal(false);
+            document.getElementById('contactForm').reset();
+            
+            // Mostrar Toast de Éxito
+            const toast = document.getElementById('toast');
+            toast.classList.remove('translate-y-24');
+            toast.classList.add('translate-y-0');
+
+            // Ocultar Toast después de 4 segundos
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0');
+                toast.classList.add('translate-y-24');
+            }, 4000);
+
+            // Mensaje de confirmación del bot en el chat
+            setTimeout(() => {
+                appendBotMessage("✅ **¡Gracias por dejarnos tu mensaje!** Lo hemos recibido correctamente en nuestra bandeja de entrada de soporte. Uno de nuestros asesores turísticos se comunicará contigo a la brevedad posible.");
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
